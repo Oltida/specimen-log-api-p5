@@ -23,6 +23,13 @@ GET {{baseUrl}}/specimens/1
 ### get one that doesn't exist (should be 404)
 GET {{baseUrl}}/specimens/9999
 
+### no token, should be 401
+GET http://localhost:3000/specimens
+
+### made-up token, should be 401
+GET http://localhost:3000/specimens
+Authorization: Bearer not-a-real-token
+
 ### create a specimen (should be 201)
 POST {{baseUrl}}/specimens
 Content-Type: application/json

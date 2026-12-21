@@ -3,6 +3,7 @@ import express from "express";
 import specimensRouter from "./routes/specimens.js";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
+import requireAuth from "./middleware/requireAuth.js";
 
 const app = express();
 const allowedOrigins = (process.env.CORS_ORIGINS ?? '')
@@ -22,7 +23,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/specimens", specimensRouter);
+app.use("/specimens", requireAuth, specimensRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
