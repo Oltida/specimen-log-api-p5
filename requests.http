@@ -89,3 +89,21 @@ DELETE {{baseUrl}}/specimens/6
 
 ### delete one that doesn't exist (should be 404)
 DELETE {{baseUrl}}/specimens/9999
+
+@tokenB = paste-B-token-here
+@idOfA = 5
+
+### B tries to read A's row, should be 404
+GET http://localhost:3000/specimens/{{idOfA}}
+Authorization: Bearer {{tokenB}}
+
+### B tries to edit A's row, should be 404
+PUT http://localhost:3000/specimens/{{idOfA}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"species_name": "hacked", "category": "plant", "rarity": "common"}
+
+### B tries to delete A's row, should be 404
+DELETE http://localhost:3000/specimens/{{idOfA}}
+Authorization: Bearer {{tokenB}}
