@@ -1,6 +1,6 @@
 // all the /specimens routes live in this file
 import { Router } from "express";
-import supabase from "../supabase.js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Constants } from "../types/database.types.js";
 import type { Database } from "../types/database.types.js";
 import { HttpError } from "../errors.js";
@@ -16,9 +16,11 @@ const categories = Constants.public.Enums.specimen_category;
 const router = Router();
 
 router.get("/", async (req, res) => {
+  // the bouncer already ran, this client acts as the logged in user
+  const db: SupabaseClient<Database> = res.locals.db;
   const { rarity, category, sort } = req.query;
 
-  let query = supabase.from("specimens").select("*");
+  let query = db.from("specimens").select("*");
 
   if (rarity !== undefined) {
     if (typeof rarity !== "string" || !rarities.includes(rarity as Rarity)) {
@@ -48,9 +50,11 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
+  const db: SupabaseClient<Database> = res.locals.db;
   const id = parseId(req.params.id);
 
-  const { data, error } = await supabase
+  // someone else's row comes back empty because RLS hides it
+  const { data, error } = await db
     .from("specimens")
     .select("*")
     .eq("id", id)
@@ -67,11 +71,14 @@ router.get("/:id", async (req, res) => {
 
 // POST /specimens
 router.post("/", async (req, res) => {
+  const db: SupabaseClient<Database> = res.locals.db;
+  const user = res.locals.user;
   const specimen = validateSpecimen(req.body);
 
-  const { data, error } = await supabase
+  // the owner comes from the verified token, never from the request body
+  const { data, error } = await db
     .from("specimens")
-    .insert(specimen)
+    .insert({ ...specimen, user_id: user.id })
     .select()
     .single();
 
@@ -81,10 +88,12 @@ router.post("/", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
+  const db: SupabaseClient<Database> = res.locals.db;
   const id = parseId(req.params.id);
   const specimen = validateSpecimen(req.body);
 
-  const { data, error } = await supabase
+  // if the row isn't mine RLS updates nothing, so it ends up as a 404 below
+  const { data, error } = await db
     .from("specimens")
     .update(specimen)
     .eq("id", id)
@@ -102,9 +111,10 @@ router.put("/:id", async (req, res) => {
 
 // DELETE /specimens/:id
 router.delete("/:id", async (req, res) => {
+  const db: SupabaseClient<Database> = res.locals.db;
   const id = parseId(req.params.id);
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("specimens")
     .delete()
     .eq("id", id)

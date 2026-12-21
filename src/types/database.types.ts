@@ -14,7 +14,7 @@ export type Database = {
   }
   public: {
     Tables: {
-      specimens: {
+            specimens: {
         Row: {
           category: Database["public"]["Enums"]["specimen_category"]
           created_at: string
@@ -24,6 +24,7 @@ export type Database = {
           notes: string | null
           rarity: Database["public"]["Enums"]["specimen_rarity"]
           species_name: string
+          user_id: string | null
         }
         Insert: {
           category: Database["public"]["Enums"]["specimen_category"]
@@ -34,6 +35,7 @@ export type Database = {
           notes?: string | null
           rarity?: Database["public"]["Enums"]["specimen_rarity"]
           species_name: string
+          user_id?: string | null
         }
         Update: {
           category?: Database["public"]["Enums"]["specimen_category"]
@@ -44,6 +46,7 @@ export type Database = {
           notes?: string | null
           rarity?: Database["public"]["Enums"]["specimen_rarity"]
           species_name?: string
+          user_id?: string | null
         }
         Relationships: []
       }
