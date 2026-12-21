@@ -1,9 +1,15 @@
+import cors from 'cors'
 import express from "express";
 import specimensRouter from "./routes/specimens.js";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
+const allowedOrigins = (process.env.CORS_ORIGINS ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+
+app.use(cors({ origin: allowedOrigins }))
 const PORT = process.env.PORT || 3000;
 
 app.use(logger);

@@ -1,5 +1,5 @@
 @localUrl = http://localhost:3000
-@prodUrl = https://specimen-log-api.vercel.app/
+@prodUrl = http://localhost:3000
 @baseUrl = {{prodUrl}}
 
 ### health check
